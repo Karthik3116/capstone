@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-journal-text"></i> {{ course.name }}</h2>
+        <span class="badge bg-primary">Class {{ course.class_level }}</span>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<p class="text-muted">{{ course.description }}</p>
+<p><small><i class="bi bi-person"></i> Teacher: <strong>{{ course.teacher.get_full_name }}</strong></small></p>
+
+<div class="d-flex gap-2 mb-4">
+    <a href="{% url 'student_discussion' course.id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-chat-dots"></i> Discussion</a>
+    <a href="{% url 'student_practice' course.id %}" class="btn btn-outline-warning btn-sm"><i class="bi bi-question-circle"></i> Practice</a>
+</div>
+
+<!-- Active Quizzes -->
+{% if active_quizzes %}
+<div class="card shadow-sm mb-4 border-danger">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Available Quizzes</h5></div>
+    <div class="card-body">
+        {% for quiz in active_quizzes %}
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+            <div>
+                <strong>{{ quiz.title }}</strong>
+                <br><small class="text-muted">{{ quiz.question_count }} questions | {{ quiz.time_limit_minutes }} min | {{ quiz.description }}</small>
+            </div>
+            <a href="{% url 'student_take_quiz' quiz.id %}" class="btn btn-danger btn-sm"><i class="bi bi-play-circle"></i> Take Quiz</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Announcements -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-info text-white"><h5 class="mb-0"><i class="bi bi-megaphone"></i> Announcements</h5></div>
+    <div class="card-body">
+        {% for a in announcements %}
+        <div class="border-bottom pb-2 mb-2">
+            <strong>{{ a.title }}</strong>
+            <span class="badge bg-secondary">{{ a.get_announcement_type_display }}</span>
+            <small class="text-muted">- {{ a.created_at|date:"M d, Y H:i" }}</small>
+            <p class="mb-0">{{ a.content }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted">No announcements yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Materials -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light"><h5 class="mb-0"><i class="bi bi-folder"></i> Study Materials</h5></div>
+    <div class="card-body">
+        {% for m in materials %}
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+            <div>
+                <strong>{{ m.title }}</strong>
+                <span class="badge bg-secondary ms-2">{{ m.get_material_type_display }}</span>
+                <br><small class="text-muted">{{ m.description }}</small>
+            </div>
+            <a href="{{ m.file.url }}" target="_blank" class="btn btn-sm btn-primary"><i class="bi bi-download"></i> Download</a>
+        </div>
+        {% empty %}
+        <p class="text-muted">No materials uploaded yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Grades -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light"><h5 class="mb-0"><i class="bi bi-card-checklist"></i> Your Grades</h5></div>
+    <div class="card-body">
+        {% if grades %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Title</th><th>Marks</th><th>Percentage</th><th>Remarks</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for g in grades %}
+                    <tr>
+                        <td>{{ g.title }}</td>
+                        <td>{{ g.marks_obtained }}/{{ g.total_marks }}</td>
+                        <td>
+                            <span class="badge {% if g.percentage >= 60 %}bg-success{% elif g.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ g.percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ g.remarks }}</td>
+                        <td>{{ g.date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No grades yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-journal-text"></i> {{ course.name }}</h2>
+        <span class="badge bg-primary">Class {{ course.class_level }}</span>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<p class="text-muted">{{ course.description }}</p>
+
+<!-- Action Buttons -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'teacher_upload_material' course.id %}" class="btn btn-primary btn-sm"><i class="bi bi-cloud-upload"></i> Upload Material</a>
+    <a href="{% url 'teacher_add_announcement' course.id %}" class="btn btn-info btn-sm text-white"><i class="bi bi-megaphone"></i> Post Announcement</a>
+    <a href="{% url 'teacher_add_grade' course.id %}" class="btn btn-success btn-sm"><i class="bi bi-card-checklist"></i> Add Grade</a>
+    <a href="{% url 'teacher_add_practice' course.id %}" class="btn btn-warning btn-sm"><i class="bi bi-question-circle"></i> Add Practice Q</a>
+    <a href="{% url 'teacher_create_quiz' course.id %}" class="btn btn-danger btn-sm"><i class="bi bi-clipboard-check"></i> Create Quiz</a>
+    <a href="{% url 'student_discussion' course.id %}" class="btn btn-secondary btn-sm"><i class="bi bi-chat-dots"></i> Discussion</a>
+</div>
+
+<!-- Add Student -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light"><h5 class="mb-0"><i class="bi bi-person-plus"></i> Add Student Manually</h5></div>
+    <div class="card-body">
+        <small class="text-muted d-block mb-2">Students of Class {{ course.class_level }} are auto-enrolled. Use this to add students manually.</small>
+        <form method="post" action="{% url 'teacher_add_student' course.id %}" class="row g-2">
+            {% csrf_token %}
+            <div class="col-md-8">
+                <input type="text" name="student_username" class="form-control" placeholder="Enter student username" required>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Add Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Quizzes -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Quizzes ({{ quizzes.count }})</h5></div>
+    <div class="card-body">
+        {% if quizzes %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Title</th><th>Questions</th><th>Time Limit</th><th>Status</th><th>Attempts</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for q in quizzes %}
+                    <tr>
+                        <td><a href="{% url 'teacher_quiz_detail' q.id %}">{{ q.title }}</a></td>
+                        <td>{{ q.question_count }}</td>
+                        <td>{{ q.time_limit_minutes }} min</td>
+                        <td>
+                            {% if q.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ q.attempts.count }}</td>
+                        <td><a href="{% url 'teacher_quiz_detail' q.id %}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No quizzes created yet. Create a quiz and enable it to notify students.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Students -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light"><h5 class="mb-0"><i class="bi bi-people"></i> Enrolled Students ({{ students.count }})</h5></div>
+    <div class="card-body">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>#</th><th>Name</th><th>Username</th><th>Class</th><th>Email</th></tr></thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr><td>{{ forloop.counter }}</td><td>{{ s.get_full_name }}</td><td>{{ s.username }}</td><td>{{ s.class_level }}</td><td>{{ s.email }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No students enrolled yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Materials -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light"><h5 class="mb-0"><i class="bi bi-folder"></i> Materials ({{ materials.count }})</h5></div>
+    <div class="card-body">
+        {% if materials %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Title</th><th>Type</th><th>Uploaded</th><th>File</th></tr></thead>
+                <tbody>
+                    {% for m in materials %}
+                    <tr>
+                        <td>{{ m.title }}</td>
+                        <td><span class="badge bg-secondary">{{ m.get_material_type_display }}</span></td>
+                        <td>{{ m.uploaded_at|date:"M d, Y" }}</td>
+                        <td><a href="{{ m.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Download</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No materials uploaded yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Announcements -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light"><h5 class="mb-0"><i class="bi bi-megaphone"></i> Announcements</h5></div>
+    <div class="card-body">
+        {% for a in announcements %}
+        <div class="border-bottom pb-2 mb-2">
+            <strong>{{ a.title }}</strong>
+            <span class="badge bg-info">{{ a.get_announcement_type_display }}</span>
+            <small class="text-muted">- {{ a.created_at|date:"M d, Y H:i" }}</small>
+            <p class="mb-0">{{ a.content }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted">No announcements yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Grades -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light"><h5 class="mb-0"><i class="bi bi-card-checklist"></i> Grades</h5></div>
+    <div class="card-body">
+        {% if grades %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Student</th><th>Title</th><th>Marks</th><th>Percentage</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for g in grades %}
+                    <tr>
+                        <td>{{ g.student.get_full_name }}</td>
+                        <td>{{ g.title }}</td>
+                        <td>{{ g.marks_obtained }}/{{ g.total_marks }}</td>
+                        <td>{{ g.percentage }}%</td>
+                        <td>{{ g.date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No grades added yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

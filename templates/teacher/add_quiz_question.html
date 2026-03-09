@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Quiz Question{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4"><i class="bi bi-plus-circle"></i> Add Question - {{ quiz.title }}</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">Add Question</button>
+                    <a href="{% url 'teacher_quiz_detail' quiz.id %}" class="btn btn-outline-secondary ms-2">Back to Quiz</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

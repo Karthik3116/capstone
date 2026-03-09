@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5 mb-5 bg-light rounded-3 shadow-sm">
+    <div class="container py-4">
+        <h1 class="display-4 fw-bold text-primary">Welcome to EduHub</h1>
+        <p class="lead text-muted mt-3">Enhancing Educational Infrastructure & Connectivity in Rural Areas</p>
+        <p class="fs-5">A comprehensive platform connecting Teachers, Students, and Parents for better education outcomes.</p>
+        <div class="mt-4">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-2"><i class="bi bi-person-plus"></i> Get Started</a>
+                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+            {% else %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg"><i class="bi bi-speedometer2"></i> Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-mortarboard-fill text-primary" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">For Teachers</h4>
+                <p class="text-muted">Upload videos, documents, manage grades, post announcements, and create practice questions for students.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-person-workspace text-success" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">For Students</h4>
+                <p class="text-muted">Access materials, discuss with teachers, practice with quizzes, and get instant AI-powered doubt resolution.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-people-fill text-warning" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">For Parents</h4>
+                <p class="text-muted">Track your child's performance, view grades and statistics, and communicate directly with teachers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4">
+            <h5><i class="bi bi-robot text-info"></i> AI-Powered Doubt Solver</h5>
+            <p class="text-muted">Students can ask any academic doubt and get instant, easy-to-understand explanations powered by Google Gemini AI.</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4">
+            <h5><i class="bi bi-chat-dots text-info"></i> Discussion Forum</h5>
+            <p class="text-muted">Students and teachers can interact through course-specific discussion forums for collaborative learning.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

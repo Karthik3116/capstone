@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Result{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm text-center">
+            <div class="card-body p-5">
+                {% if attempt.percentage >= 80 %}
+                <i class="bi bi-trophy-fill" style="font-size: 4rem; color: gold;"></i>
+                {% elif attempt.percentage >= 50 %}
+                <i class="bi bi-emoji-smile" style="font-size: 4rem; color: green;"></i>
+                {% else %}
+                <i class="bi bi-emoji-frown" style="font-size: 4rem; color: orange;"></i>
+                {% endif %}
+
+                <h2 class="mt-3">Quiz Result</h2>
+                <h4 class="text-muted">{{ quiz.title }}</h4>
+                <span class="badge bg-primary">{{ quiz.course.name }}</span>
+                <hr>
+                <h1 class="display-4 fw-bold">{{ attempt.score }} / {{ attempt.total_marks }}</h1>
+                <div class="progress my-3" style="height: 30px;">
+                    <div class="progress-bar {% if attempt.percentage >= 60 %}bg-success{% elif attempt.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                         style="width: {{ attempt.percentage }}%;" role="progressbar">
+                        {{ attempt.percentage }}%
+                    </div>
+                </div>
+                <p class="fs-5">
+                    {% if attempt.percentage >= 80 %}
+                        Excellent! Outstanding performance!
+                    {% elif attempt.percentage >= 60 %}
+                        Good job! Keep it up!
+                    {% elif attempt.percentage >= 40 %}
+                        Fair attempt. Practice more!
+                    {% else %}
+                        Don't give up! Review the material and try again.
+                    {% endif %}
+                </p>
+                <div class="mt-4">
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary"><i class="bi bi-house"></i> Dashboard</a>
+                    <a href="{% url 'student_course_detail' quiz.course.id %}" class="btn btn-outline-secondary ms-2"><i class="bi bi-journal-text"></i> Course</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

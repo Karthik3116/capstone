@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Teacher Dashboard</h2>
+    <a href="{% url 'teacher_create_course' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Create Course</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-bookmark" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ courses.count }}</h3>
+                <p class="mb-0">Courses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-people" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ total_students }}</h3>
+                <p class="mb-0">Total Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-clipboard-check" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ active_quizzes }}</h3>
+                <p class="mb-0">Active Quizzes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-envelope" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ unread_messages }}</h3>
+                <p class="mb-0">Unread Messages</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Your Courses</h4>
+<div class="row g-4">
+    {% for course in courses %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-journal-text"></i> {{ course.name }}</h5>
+                <span class="badge bg-primary mb-2">Class {{ course.class_level }}</span>
+                <p class="text-muted">{{ course.description|truncatewords:20 }}</p>
+                <p class="mb-2"><small><i class="bi bi-people"></i> {{ course.students.count }} students enrolled</small></p>
+                <a href="{% url 'teacher_course_detail' course.id %}" class="btn btn-outline-primary btn-sm">Manage Course</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">No courses yet. Create your first course to get started! Students will be auto-enrolled based on class level.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

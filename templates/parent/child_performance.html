@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.get_full_name }}'s Performance{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-graph-up"></i> {{ student.get_full_name }}'s Performance</h2>
+        <span class="badge bg-primary">Class {{ student.class_level }}</span>
+    </div>
+    <div>
+        <a href="{% url 'send_message' %}" class="btn btn-info btn-sm text-white"><i class="bi bi-envelope"></i> Contact Teacher</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<!-- Course-wise Performance -->
+{% for cs in course_stats %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-journal-text"></i> {{ cs.course.name }}
+            <span class="badge bg-light text-dark float-end">Avg: {{ cs.average_percentage }}%</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label">Overall Performance</label>
+            <div class="progress" style="height: 25px;">
+                <div class="progress-bar {% if cs.average_percentage >= 60 %}bg-success{% elif cs.average_percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                     style="width: {{ cs.average_percentage }}%;" role="progressbar">
+                    {{ cs.average_percentage }}%
+                </div>
+            </div>
+        </div>
+
+        {% if cs.grades %}
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead><tr><th>Assessment</th><th>Marks</th><th>Percentage</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for g in cs.grades %}
+                    <tr>
+                        <td>{{ g.title }}</td>
+                        <td>{{ g.marks_obtained }}/{{ g.total_marks }}</td>
+                        <td>
+                            <span class="badge {% if g.percentage >= 60 %}bg-success{% elif g.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ g.percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ g.date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No grades recorded yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">No course data available yet.</div>
+{% endfor %}
+
+<!-- Quiz Attempts -->
+{% if quiz_attempts %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Quiz Attempts</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead><tr><th>Quiz</th><th>Course</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for a in quiz_attempts %}
+                    <tr>
+                        <td>{{ a.quiz.title }}</td>
+                        <td>{{ a.quiz.course.name }}</td>
+                        <td>{{ a.score }}/{{ a.total_marks }}</td>
+                        <td>
+                            <span class="badge {% if a.percentage >= 60 %}bg-success{% elif a.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ a.percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ a.attempted_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Practice Attempts -->
+{% if practice_attempts %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-warning text-dark"><h5 class="mb-0"><i class="bi bi-question-circle"></i> Practice Attempts</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead><tr><th>Course</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for a in practice_attempts %}
+                    <tr>
+                        <td>{{ a.course.name }}</td>
+                        <td>{{ a.score }}/{{ a.total }}</td>
+                        <td>
+                            <span class="badge {% if a.percentage >= 60 %}bg-success{% elif a.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ a.percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ a.attempted_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

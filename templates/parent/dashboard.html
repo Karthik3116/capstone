@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Parent Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Parent Dashboard</h2>
+    <a href="{% url 'parent_link_child' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Link Child</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-people" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ children|length }}</h3>
+                <p class="mb-0">Linked Children</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-envelope" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ unread_messages }}</h3>
+                <p class="mb-0">Unread Messages</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Your Children</h4>
+<div class="row g-4">
+    {% for child in children %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5><i class="bi bi-person-circle"></i> {{ child.get_full_name }}</h5>
+                <p class="text-muted mb-1">Username: {{ child.username }}</p>
+                <p class="text-muted mb-2">Enrolled in {{ child.courses_enrolled.count }} course(s)</p>
+                <a href="{% url 'parent_child_performance' child.id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-graph-up"></i> View Performance</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">No children linked yet. Click "Link Child" to connect your child's account.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

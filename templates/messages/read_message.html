@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Message - {{ msg.subject }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">{{ msg.subject }}</h4>
+                    <a href="{% url 'inbox' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p><strong>From:</strong> {{ msg.sender.get_full_name }} ({{ msg.sender.role }})</p>
+                <p><strong>Date:</strong> {{ msg.created_at|date:"M d, Y H:i" }}</p>
+                <hr>
+                <div>{{ msg.body|linebreaks }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

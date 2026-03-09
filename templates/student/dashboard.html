@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-speedometer2"></i> Student Dashboard</h2>
+        <span class="badge bg-primary">Class {{ user.class_level }}</span>
+    </div>
+    <a href="{% url 'student_ai_doubt' %}" class="btn btn-info text-white"><i class="bi bi-robot"></i> AI Doubt Solver</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-bookmark" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ courses.count }}</h3>
+                <p class="mb-0">Enrolled Courses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-card-checklist" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ recent_grades|length }}</h3>
+                <p class="mb-0">Recent Grades</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-clipboard-check" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ active_quizzes.count }}</h3>
+                <p class="mb-0">Pending Quizzes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-envelope" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">{{ unread_messages }}</h3>
+                <p class="mb-0">Unread Messages</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Quizzes -->
+{% if active_quizzes %}
+<div class="card shadow-sm mb-4 border-danger">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Pending Quizzes - Attempt Now!</h5></div>
+    <div class="card-body">
+        {% for quiz in active_quizzes %}
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+            <div>
+                <strong>{{ quiz.title }}</strong> <span class="badge bg-primary">{{ quiz.course.name }}</span>
+                <br><small class="text-muted">{{ quiz.question_count }} questions | {{ quiz.time_limit_minutes }} min</small>
+            </div>
+            <a href="{% url 'student_take_quiz' quiz.id %}" class="btn btn-danger btn-sm"><i class="bi bi-play-circle"></i> Take Quiz</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Notifications -->
+{% if notifications %}
+<div class="card shadow-sm mb-4 border-info">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="bi bi-bell"></i> Recent Notifications</h5>
+    </div>
+    <div class="card-body">
+        {% for notif in notifications %}
+        <a href="{% url 'mark_notification_read' notif.id %}" class="text-decoration-none text-dark">
+            <div class="border-bottom pb-2 mb-2">
+                <i class="bi bi-circle-fill text-primary small"></i>
+                <strong>{{ notif.title }}</strong>
+                <small class="text-muted float-end">{{ notif.created_at|timesince }} ago</small>
+                <p class="mb-0 text-muted small">{{ notif.message }}</p>
+            </div>
+        </a>
+        {% endfor %}
+        <a href="{% url 'notifications' %}" class="btn btn-sm btn-outline-info">View All Notifications</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Announcements -->
+{% if announcements %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-info text-white"><h5 class="mb-0"><i class="bi bi-megaphone"></i> Recent Announcements</h5></div>
+    <div class="card-body">
+        {% for a in announcements %}
+        <div class="border-bottom pb-2 mb-2">
+            <strong>{{ a.title }}</strong>
+            <span class="badge bg-secondary">{{ a.get_announcement_type_display }}</span>
+            <small class="text-muted">({{ a.course.name }}) - {{ a.created_at|date:"M d, Y" }}</small>
+            <p class="mb-0">{{ a.content|truncatewords:30 }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Courses -->
+<h4 class="mb-3">Your Courses</h4>
+<div class="row g-4">
+    {% for course in courses %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-journal-text"></i> {{ course.name }}</h5>
+                <span class="badge bg-primary mb-2">Class {{ course.class_level }}</span>
+                <p class="text-muted">{{ course.description|truncatewords:20 }}</p>
+                <p class="mb-2"><small><i class="bi bi-person"></i> Teacher: {{ course.teacher.get_full_name }}</small></p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'student_course_detail' course.id %}" class="btn btn-outline-primary btn-sm">View Course</a>
+                    <a href="{% url 'student_discussion' course.id %}" class="btn btn-outline-secondary btn-sm">Discussion</a>
+                    <a href="{% url 'student_practice' course.id %}" class="btn btn-outline-warning btn-sm">Practice</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">You are not enrolled in any courses yet. Courses will be auto-assigned based on your class level.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Recent Grades -->
+{% if recent_grades %}
+<h4 class="mt-4 mb-3">Recent Grades</h4>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Course</th><th>Title</th><th>Marks</th><th>Percentage</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for g in recent_grades %}
+                    <tr>
+                        <td>{{ g.course.name }}</td>
+                        <td>{{ g.title }}</td>
+                        <td>{{ g.marks_obtained }}/{{ g.total_marks }}</td>
+                        <td>
+                            <span class="badge {% if g.percentage >= 60 %}bg-success{% elif g.percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ g.percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ g.date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

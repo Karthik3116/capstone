@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4"><i class="bi bi-person-plus"></i> Register</h3>
+                <div class="alert alert-info small">
+                    <i class="bi bi-info-circle"></i> <strong>Students:</strong> Select your class (1-10) during registration. You will be automatically enrolled in all courses for your class.
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                            {% endif %}
+                            {% if field.help_text %}
+                                <small class="text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Register</button>
+                </form>
+                <p class="text-center mt-3">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Show/hide class level based on role selection
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleField = document.getElementById('id_role');
+        const classField = document.getElementById('id_class_level');
+        const classDiv = classField ? classField.closest('.mb-3') : null;
+
+        function toggleClassField() {
+            if (classDiv) {
+                classDiv.style.display = (roleField.value === 'student') ? 'block' : 'none';
+            }
+        }
+
+        if (roleField) {
+            roleField.addEventListener('change', toggleClassField);
+            toggleClassField();
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}
